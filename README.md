@@ -28,6 +28,21 @@ Set these variables before starting the server:
 - `JIRA_PROJECT_KEY` - Your Jira project key (e.g., `ABC` from issue `ABC-123`)
 - `JIRA_BOARD_ID` - Your board ID (numeric, visible in board URL)
 
+### How to create your Atlassian API token
+
+1. Open: [https://id.atlassian.com/manage-profile/security/api-tokens](https://id.atlassian.com/manage-profile/security/api-tokens)
+2. Sign in with the same Atlassian account you use for Jira.
+3. Click **Create API token**.
+4. Enter a label (for example: `jira-mcp-local`) and create the token.
+5. Copy the token value immediately (you may not be able to view it again).
+6. Set it in your `.env` file:
+
+```dotenv
+JIRA_API_KEY="paste-your-token-here"
+```
+
+Security note: never commit `.env` or token values to Git.
+
 ### Finding Your Project Key and Board ID
 
 **Project Key:**
@@ -41,24 +56,19 @@ Set these variables before starting the server:
 - Example: `https://your-company.atlassian.net/software/c/projects/PROJECT/board/12345` → Board ID is `12345`
 - Or use the Jira API: `curl -u email:token https://your-company.atlassian.net/rest/agile/1.0/board`
 
-### Configuration Methods
+### Configuration (Default: `.env` file)
 
-**Option 1: Environment variables (quickest)**
+Use a local `.env` file as the primary setup method.
+
+1. Copy the template:
 
 ```bash
-export JIRA_SITE_URL="https://your-company.atlassian.net"
-export JIRA_EMAIL_ID="your-email@company.com"
-export JIRA_API_KEY="your-api-token"
-export JIRA_PROJECT_KEY="YOUR_PROJECT_KEY"
-export JIRA_BOARD_ID="12345"
-./run.sh
+cp .env.example .env
 ```
 
-**Option 2: .env file (recommended for development)**
+2. Edit `.env` with your Jira values:
 
-Create `.env` in the project root (already in `.gitignore`):
-
-```
+```dotenv
 JIRA_SITE_URL="https://your-company.atlassian.net"
 JIRA_EMAIL_ID="your-email@company.com"
 JIRA_API_KEY="your-api-token"
@@ -66,28 +76,17 @@ JIRA_PROJECT_KEY="YOUR_PROJECT_KEY"
 JIRA_BOARD_ID="12345"
 ```
 
-Update `run.sh` to load it:
+3. Start the server:
 
 ```bash
-#!/bin/bash
-set -e
-source .env
-exec python3 -m jira_mcp.server
+bash ./run.sh
 ```
 
-**Option 3: Shell profile (.zshrc or .bashrc)**
+`run.sh` automatically loads `.env` when present.
 
-Add to `~/.zshrc`:
+### Fallback options (only if needed)
 
-```bash
-export JIRA_SITE_URL="https://your-company.atlassian.net"
-export JIRA_EMAIL_ID="your-email@company.com"
-export JIRA_API_KEY="your-api-token"
-export JIRA_PROJECT_KEY="YOUR_PROJECT_KEY"
-export JIRA_BOARD_ID="12345"
-```
-
-Then run: `source ~/.zshrc`
+You can also use exported shell variables (`~/.zshrc` / `~/.bashrc`) or inline exports, but `.env` is the default and recommended path for reliability.
 
 ## Run
 
@@ -107,4 +106,34 @@ Or:
 
 ```bash
 python3 -m jira_mcp.server
+```
+
+## MCP Client Configuration (`mcp.json`)
+
+When using this server from an MCP client (for example in VS Code), point the client to `run.sh`.
+`run.sh` loads `.env` automatically, so keep your Jira credentials and project settings there.
+
+1. Create `.env` from the template:
+
+```bash
+cp .env.example .env
+```
+
+2. Edit `.env` with your real values.
+
+3. Update your `mcp.json` with a generic server entry like this (replace `/absolute/path/to/jira-mcp` with your local path):
+
+```json
+{
+  "servers": {
+    "JIRA_MCP_LOCAL": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "/absolute/path/to/jira-mcp/run.sh"
+      ]
+    }
+  },
+  "inputs": []
+}
 ```
