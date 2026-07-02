@@ -22,20 +22,72 @@ Small Python MCP server for Jira Cloud.
 
 Set these variables before starting the server:
 
-- `ATLASSIAN_SITE_URL` or `JIRA_SITE_URL`
-- `ATLASSIAN_EMAIL` or `JIRA_EMAIL_ID`
-- `ATLASSIAN_API_TOKEN` or `JIRA_API_KEY`
+- `ATLASSIAN_SITE_URL` or `JIRA_SITE_URL` - Your Jira Cloud instance URL
+- `ATLASSIAN_EMAIL` or `JIRA_EMAIL_ID` - Email for your Atlassian account
+- `ATLASSIAN_API_TOKEN` or `JIRA_API_KEY` - API token (generate at https://id.atlassian.com/manage-profile/security/api-tokens)
+- `JIRA_PROJECT_KEY` - Your Jira project key (e.g., `ABC` from issue `ABC-123`)
+- `JIRA_BOARD_ID` - Your board ID (numeric, visible in board URL)
 
-Example:
+### Finding Your Project Key and Board ID
+
+**Project Key:**
+- Open any issue in your project and look at the issue key: `PROJECT-123`
+- The `PROJECT` part is your project key
+- Or visit project settings and check the project details
+
+**Board ID:**
+- Open your Agile board in Jira
+- The URL will contain `/board/{BOARD_ID}/` 
+- Example: `https://your-company.atlassian.net/software/c/projects/PROJECT/board/12345` → Board ID is `12345`
+- Or use the Jira API: `curl -u email:token https://your-company.atlassian.net/rest/agile/1.0/board`
+
+### Configuration Methods
+
+**Option 1: Environment variables (quickest)**
 
 ```bash
-source ~/.zshrc
-export ATLASSIAN_API_TOKEN="$JIRA_API_KEY"
-export ATLASSIAN_EMAIL="$JIRA_EMAIL_ID"
-export ATLASSIAN_SITE_URL="https://your-company.atlassian.net"
+export JIRA_SITE_URL="https://your-company.atlassian.net"
+export JIRA_EMAIL_ID="your-email@company.com"
+export JIRA_API_KEY="your-api-token"
+export JIRA_PROJECT_KEY="YOUR_PROJECT_KEY"
+export JIRA_BOARD_ID="12345"
+./run.sh
+```
+
+**Option 2: .env file (recommended for development)**
+
+Create `.env` in the project root (already in `.gitignore`):
+
+```
+JIRA_SITE_URL="https://your-company.atlassian.net"
+JIRA_EMAIL_ID="your-email@company.com"
+JIRA_API_KEY="your-api-token"
+JIRA_PROJECT_KEY="YOUR_PROJECT_KEY"
+JIRA_BOARD_ID="12345"
+```
+
+Update `run.sh` to load it:
+
+```bash
+#!/bin/bash
+set -e
+source .env
+exec python3 -m jira_mcp.server
+```
+
+**Option 3: Shell profile (.zshrc or .bashrc)**
+
+Add to `~/.zshrc`:
+
+```bash
+export JIRA_SITE_URL="https://your-company.atlassian.net"
+export JIRA_EMAIL_ID="your-email@company.com"
+export JIRA_API_KEY="your-api-token"
 export JIRA_PROJECT_KEY="YOUR_PROJECT_KEY"
 export JIRA_BOARD_ID="12345"
 ```
+
+Then run: `source ~/.zshrc`
 
 ## Run
 
