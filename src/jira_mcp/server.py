@@ -18,6 +18,7 @@ mcp = FastMCP("jira-mcp")
 FIXED_SITE_URL = os.getenv("JIRA_SITE_URL") or os.getenv("ATLASSIAN_SITE_URL")
 FIXED_PROJECT_KEY = os.getenv("JIRA_PROJECT_KEY") or os.getenv("ATLASSIAN_PROJECT_KEY")
 FIXED_BOARD_ID_STR = os.getenv("JIRA_BOARD_ID") or os.getenv("ATLASSIAN_BOARD_ID")
+ACCEPTANCE_CRITERIA_FIELD_ID = "customfield_10903"
 
 # Validate environment variables on module load
 if not FIXED_SITE_URL:
@@ -275,6 +276,22 @@ def build_subtask(issue: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def get_story_fields() -> str:
+    fields = [
+        "summary",
+        "description",
+        "status",
+        "assignee",
+        "issuetype",
+        "priority",
+        "sprint",
+        "subtasks",
+    ]
+    if ACCEPTANCE_CRITERIA_FIELD_ID:
+        fields.append(ACCEPTANCE_CRITERIA_FIELD_ID)
+    return ",".join(fields)
+
+
 def build_story(issue: dict[str, Any], *, include_subtasks: bool = False) -> dict[str, Any]:
     fields = issue.get("fields", {})
     assignee = fields.get("assignee") or {}
@@ -288,6 +305,7 @@ def build_story(issue: dict[str, Any], *, include_subtasks: bool = False) -> dic
         "key": issue.get("key"),
         "summary": fields.get("summary"),
         "description": description,
+        "acceptanceCriteria": fields.get(ACCEPTANCE_CRITERIA_FIELD_ID),
         "status": status.get("name"),
         "priority": priority.get("name"),
         "assignee": assignee.get("displayName"),
@@ -316,6 +334,7 @@ def build_sprint_response(sprint: dict[str, Any], jql: str, stories: list[dict[s
     return {
         "projectKey": FIXED_PROJECT_KEY,
         "boardId": FIXED_BOARD_ID,
+        "acceptanceCriteriaFieldId": ACCEPTANCE_CRITERIA_FIELD_ID,
         "activeSprint": {
             "id": sprint.get("id"),
             "name": sprint.get("name"),
@@ -370,7 +389,7 @@ def get_active_sprint_stories(include_subtasks: bool = True) -> dict[str, Any]:
         f"/rest/agile/1.0/board/{FIXED_BOARD_ID}/sprint/{sprint['id']}/issue",
         params={
             "jql": ACTIVE_SPRINT_STORIES_JQL,
-            "fields": "summary,description,status,assignee,issuetype,priority,sprint,subtasks",
+            "fields": get_story_fields(),
             "maxResults": 100,
         },
         force_fixed_site=True,
@@ -404,7 +423,7 @@ def get_all_current_sprint_stories(include_subtasks: bool = True) -> dict[str, A
         f"/rest/agile/1.0/board/{FIXED_BOARD_ID}/sprint/{sprint['id']}/issue",
         params={
             "jql": ALL_CURRENT_SPRINT_STORIES_JQL,
-            "fields": "summary,description,status,assignee,issuetype,priority,sprint,subtasks",
+            "fields": get_story_fields(),
             "maxResults": 100,
         },
         force_fixed_site=True,

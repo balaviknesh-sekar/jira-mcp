@@ -10,9 +10,9 @@ Small Python MCP server for Jira Cloud.
 
 - `get_jira_user`: fetches the authenticated Jira user via `/rest/api/3/myself`
 - `get_current_active_sprint_info`: fetches the active sprint metadata from the configured project board (set via `JIRA_PROJECT_KEY` and `JIRA_BOARD_ID`)
-- `get_active_sprint_stories`: fetches Story issues assigned to the current user from the active sprint on the configured board, excluding `Ready for Production` (includes subtasks by default)
+- `get_active_sprint_stories`: fetches Story issues assigned to the current user from the active sprint on the configured board, excluding `Ready for Production` (includes subtasks by default) and includes `acceptanceCriteria`
 - `get_my_assigned_board_stories`: backward-compatible alias of `get_active_sprint_stories`
-- `get_all_current_sprint_stories`: fetches all Story issues from the active sprint on the configured board, excluding `Ready for Production` (includes subtasks by default)
+- `get_all_current_sprint_stories`: fetches all Story issues from the active sprint on the configured board, excluding `Ready for Production` (includes subtasks by default) and includes `acceptanceCriteria`
 - `move_story_to_in_progress`: transitions a Story from `Ready for Work` to `In Progress` with validation checks
 - `create_subtask_for_parent_assignee`: creates a sub-task under a parent issue and assigns it to the same assignee as the parent issue
 - `get_issue_attachments`: fetches attachment metadata (filename, mimeType, size, download URL, thumbnail) for a Jira issue; set `images_only=true` to return only screenshots/images
